@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/dotnet-format-sort/dotnet-format-sort.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/dotnet-format-sort.Tests/dotnet-format-sort.Tests.csproj" />
+  </Folder>
+</Solution>
