@@ -11,23 +11,6 @@ namespace DotnetFormatSort.Tests;
 public class SorterTests
 {
     // ------------------------------------------------------------------
-    // Helper
-    // ------------------------------------------------------------------
-
-    private static void AssertSort(string input, string expected)
-    {
-        var result = Sorter.Sort(input);
-        Assert.Equal(NormalizeLineEndings(expected), NormalizeLineEndings(result));
-
-        // Idempotency: running again must not change the output.
-        var result2 = Sorter.Sort(result);
-        Assert.Equal(NormalizeLineEndings(result), NormalizeLineEndings(result2));
-    }
-
-    private static string NormalizeLineEndings(string s) =>
-        s.Replace("\r\n", "\n").Replace("\r", "\n");
-
-    // ------------------------------------------------------------------
     // Already sorted → untouched
     // ------------------------------------------------------------------
 
@@ -603,6 +586,23 @@ public class SorterTests
 
         AssertSort(input, expected);
     }
+
+    // ------------------------------------------------------------------
+    // Helper
+    // ------------------------------------------------------------------
+
+    private static void AssertSort(string input, string expected)
+    {
+        var result = Sorter.Sort(input);
+        Assert.Equal(NormalizeLineEndings(expected), NormalizeLineEndings(result));
+
+        // Idempotency: running again must not change the output.
+        var result2 = Sorter.Sort(result);
+        Assert.Equal(NormalizeLineEndings(result), NormalizeLineEndings(result2));
+    }
+
+    private static string NormalizeLineEndings(string s) =>
+        s.Replace("\r\n", "\n").Replace("\r", "\n");
 }
 
 // ------------------------------------------------------------------
@@ -611,15 +611,6 @@ public class SorterTests
 
 public class MemberClassifierTests
 {
-    private static MemberDeclarationSyntax ParseMember(string memberSource)
-    {
-        var classSource = $"class C {{ {memberSource} }}";
-        var tree = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(classSource);
-        var root = (CompilationUnitSyntax)tree.GetRoot();
-        var cls = (ClassDeclarationSyntax)root.Members[0];
-        return cls.Members[0];
-    }
-
     [Theory]
     [InlineData("public const int X = 1;", MemberCategory.Constants)]
     [InlineData("private static readonly int X = 1;", MemberCategory.StaticReadonlyFields)]
@@ -633,6 +624,15 @@ public class MemberClassifierTests
         var member = ParseMember(memberSource);
         Assert.Equal(expected, MemberClassifier.GetCategory(member));
     }
+
+    private static MemberDeclarationSyntax ParseMember(string memberSource)
+    {
+        var classSource = $"class C {{ {memberSource} }}";
+        var tree = Microsoft.CodeAnalysis.CSharp.CSharpSyntaxTree.ParseText(classSource);
+        var root = (CompilationUnitSyntax)tree.GetRoot();
+        var cls = (ClassDeclarationSyntax)root.Members[0];
+        return cls.Members[0];
+    }
 }
 
 // ------------------------------------------------------------------
@@ -641,16 +641,6 @@ public class MemberClassifierTests
 
 public class RegionSortingTests
 {
-    private static void AssertSort(string input, string expected)
-    {
-        var result = Sorter.Sort(input);
-        Assert.Equal(Normalize(expected), Normalize(result));
-        // Idempotency
-        Assert.Equal(Normalize(result), Normalize(Sorter.Sort(result)));
-    }
-
-    private static string Normalize(string s) => s.Replace("\r\n", "\n").Replace("\r", "\n");
-
     [Fact]
     public void Region_SortedByFirstMemberCategory()
     {
@@ -713,6 +703,16 @@ public class RegionSortingTests
 
         AssertSort(input, expected);
     }
+
+    private static void AssertSort(string input, string expected)
+    {
+        var result = Sorter.Sort(input);
+        Assert.Equal(Normalize(expected), Normalize(result));
+        // Idempotency
+        Assert.Equal(Normalize(result), Normalize(Sorter.Sort(result)));
+    }
+
+    private static string Normalize(string s) => s.Replace("\r\n", "\n").Replace("\r", "\n");
 }
 
 // ------------------------------------------------------------------
@@ -721,19 +721,6 @@ public class RegionSortingTests
 
 public class CsharpierIgnoreTests
 {
-    private static string TempDir()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
-        Directory.CreateDirectory(dir);
-        return dir;
-    }
-
-    private static CsharpierIgnore WriteIgnoreFile(string root, string content)
-    {
-        File.WriteAllText(Path.Combine(root, ".csharpierignore"), content);
-        return CsharpierIgnore.Load(root);
-    }
-
     [Fact]
     public void NoIgnoreFile_NothingIgnored()
     {
@@ -790,5 +777,18 @@ public class CsharpierIgnoreTests
         // Load from the deep subdirectory — should find the file at root.
         var ignore = CsharpierIgnore.Load(sub);
         Assert.True(ignore.IsIgnored(Path.Combine(root, "Excluded.cs")));
+    }
+
+    private static string TempDir()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), Path.GetRandomFileName());
+        Directory.CreateDirectory(dir);
+        return dir;
+    }
+
+    private static CsharpierIgnore WriteIgnoreFile(string root, string content)
+    {
+        File.WriteAllText(Path.Combine(root, ".csharpierignore"), content);
+        return CsharpierIgnore.Load(root);
     }
 }

@@ -86,12 +86,14 @@ static IEnumerable<string> ResolveFiles(IEnumerable<string> paths, bool noRecurs
         {
             foreach (var f in Directory.EnumerateFiles(path, "*.cs", searchOption))
             {
-                if (seen.Add(Path.GetFullPath(f))) yield return f;
+                if (seen.Add(Path.GetFullPath(f)))
+                    yield return f;
             }
         }
         else if (File.Exists(path))
         {
-            if (seen.Add(Path.GetFullPath(path))) yield return path;
+            if (seen.Add(Path.GetFullPath(path)))
+                yield return path;
         }
         else
         {
@@ -105,7 +107,8 @@ static IEnumerable<string> ResolveFiles(IEnumerable<string> paths, bool noRecurs
             }
             foreach (var f in Directory.EnumerateFiles(directory, pattern, searchOption))
             {
-                if (seen.Add(Path.GetFullPath(f))) yield return f;
+                if (seen.Add(Path.GetFullPath(f)))
+                    yield return f;
             }
         }
     }
@@ -121,7 +124,8 @@ static int ProcessFiles(
     bool backup,
     bool verify,
     bool runCsharpier,
-    CsharpierIgnore csharpierIgnore)
+    CsharpierIgnore csharpierIgnore
+)
 {
     var anyChanges = false;
 

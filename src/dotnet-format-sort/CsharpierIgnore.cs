@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Text.RegularExpressions;
 
 namespace DotnetFormatSort;
@@ -18,15 +18,17 @@ namespace DotnetFormatSort;
 public sealed class CsharpierIgnore
 {
     // On Windows paths are case-insensitive; honour that in all comparisons.
-    private static readonly StringComparison PathComparison =
-        RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-            ? StringComparison.OrdinalIgnoreCase
-            : StringComparison.Ordinal;
+    private static readonly StringComparison PathComparison = RuntimeInformation.IsOSPlatform(
+        OSPlatform.Windows
+    )
+        ? StringComparison.OrdinalIgnoreCase
+        : StringComparison.Ordinal;
 
-    private static readonly RegexOptions PatternRegexOptions =
-        RuntimeInformation.IsOSPlatform(OSPlatform.Windows)
-            ? RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
-            : RegexOptions.None;
+    private static readonly RegexOptions PatternRegexOptions = RuntimeInformation.IsOSPlatform(
+        OSPlatform.Windows
+    )
+        ? RegexOptions.IgnoreCase | RegexOptions.CultureInvariant
+        : RegexOptions.None;
 
     private readonly string _root;
     private readonly IReadOnlyList<string> _patterns;
@@ -63,15 +65,16 @@ public sealed class CsharpierIgnore
     /// <summary>Returns <c>true</c> if the file should be ignored.</summary>
     public bool IsIgnored(string absoluteFilePath)
     {
-        if (_patterns.Count == 0) return false;
+        if (_patterns.Count == 0)
+            return false;
 
         // Work with a normalised relative path (forward slashes).
-        var relative = Path.GetRelativePath(_root, absoluteFilePath)
-            .Replace('\\', '/');
+        var relative = Path.GetRelativePath(_root, absoluteFilePath).Replace('\\', '/');
 
         foreach (var rawPattern in _patterns)
         {
-            if (Matches(relative, rawPattern)) return true;
+            if (Matches(relative, rawPattern))
+                return true;
         }
         return false;
     }
@@ -130,19 +133,23 @@ public sealed class CsharpierIgnore
     private static bool GlobMatch(string path, string glob, StringComparison comparison)
     {
         // Only do the expensive regex path if the glob contains wildcards.
-        if (!glob.Contains('*') && !glob.Contains('?')) return false;
+        if (!glob.Contains('*') && !glob.Contains('?'))
+            return false;
 
-        var regexOptions = comparison == StringComparison.OrdinalIgnoreCase
-            ? PatternRegexOptions | RegexOptions.IgnoreCase
-            : PatternRegexOptions;
+        var regexOptions =
+            comparison == StringComparison.OrdinalIgnoreCase
+                ? PatternRegexOptions | RegexOptions.IgnoreCase
+                : PatternRegexOptions;
 
         // Build regex: escape everything, then unescape our glob tokens.
-        var regexStr = "^"
-            + Regex.Escape(glob)
-                .Replace(@"\*\*", "§STARSTAR§")   // placeholder
+        var regexStr =
+            "^"
+            + Regex
+                .Escape(glob)
+                .Replace(@"\*\*", "§STARSTAR§") // placeholder
                 .Replace(@"\*", "[^/]*")
                 .Replace(@"\?", "[^/]")
-                .Replace("§STARSTAR§", ".*")       // ** matches across directory separators
+                .Replace("§STARSTAR§", ".*") // ** matches across directory separators
             + "$";
 
         try
